@@ -1,0 +1,485 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@200;300;400;500&display=swap');
+@import "tailwindcss";
+
+/* ─── Design Tokens ─────────────────────────────────────────── */
+:root {
+  --cocoa:       #1E0F0A;
+  --cocoa-deep:  #120A06;
+  --cocoa-mid:   #2D1810;
+  --gold:        #C9A84C;
+  --gold-light:  #E8CC7A;
+  --gold-pale:   #F0DFA0;
+  --sand:        #D4B896;
+  --cream:       #F5ECD7;
+  --metallic:    #A08B5A;
+}
+
+/* ─── Reset & Base ──────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  overscroll-behavior: none;
+  background: var(--cocoa-deep);
+}
+
+body {
+  background: var(--cocoa-deep);
+  color: var(--cream);
+  font-family: 'Montserrat', sans-serif;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* ─── Scroll Driver ─────────────────────────────────────────── */
+#scroll-driver {
+  height: 600vh;
+  position: relative;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* ─── Fixed Stage ───────────────────────────────────────────── */
+#stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  perspective: 1200px;
+  transform-style: preserve-3d;
+}
+
+/* ─── Background Layers ─────────────────────────────────────── */
+.bg-walnut {
+  position: absolute;
+  inset: 0;
+  background-image: url('/textures/walnut_wood.png');
+  background-size: cover;
+  background-position: center;
+  z-index: 0;
+  transform-origin: center;
+  will-change: transform;
+}
+
+.bg-silk {
+  position: absolute;
+  inset: 0;
+  background-image: url('/images/gold_silk_bg.png');
+  background-size: cover;
+  background-position: center;
+  z-index: 1;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+/* ─── 3D Viewport System ─────────────────────────────────────── */
+.viewport-container {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 5;
+  pointer-events: none;
+  transform-style: preserve-3d;
+}
+
+.product-viewport {
+  position: relative;
+  width: 48vw;
+  height: 48vw;
+  max-width: 580px;
+  max-height: 580px;
+  transform-style: preserve-3d;
+  will-change: transform;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ─── Stacked Layers inside Viewport ───────────────────────── */
+.product-layer {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+  opacity: 0;
+}
+
+.product-layer img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+
+/* ─── Special Asset Blending Masks ─────────────────────────── */
+.blended-choco {
+  border-radius: 50%;
+  mask-image: radial-gradient(circle at center, black 45%, transparent 68%);
+  -webkit-mask-image: radial-gradient(circle at center, black 45%, transparent 68%);
+  filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.5));
+}
+
+.box-shadow-wrap {
+  filter: drop-shadow(0 35px 70px rgba(0, 0, 0, 0.75));
+}
+
+/* ─── Dynamic 3D Drop Shadow ───────────────────────────────── */
+.product-shadow {
+  position: absolute;
+  bottom: 5%;
+  width: 65%;
+  height: 6%;
+  background: radial-gradient(ellipse at center, rgba(18, 5, 0, 0.85) 0%, rgba(18, 5, 0, 0.4) 40%, rgba(0, 0, 0, 0) 70%);
+  border-radius: 50%;
+  z-index: 2;
+  will-change: transform, opacity, filter;
+  transform: translateZ(-20px);
+}
+
+/* ─── Aura Glow ────────────────────────────────────────────── */
+.product-aura {
+  position: absolute;
+  width: 90%;
+  height: 90%;
+  background: radial-gradient(circle at center, rgba(232, 204, 122, 0.12) 0%, rgba(201, 168, 76, 0.04) 50%, rgba(0,0,0,0) 80%);
+  border-radius: 50%;
+  z-index: 1;
+  opacity: 0;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+/* ─── Gloss/Shimmer Effect Overlay ─────────────────────────── */
+.shine-overlay {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgba(255,255,255,0) 30%, rgba(255,255,255,0.3) 50%, rgba(255,255,255,0) 70%);
+  background-size: 250% 250%;
+  background-position: 0% 0%;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+  z-index: 10;
+  opacity: 0.6;
+}
+
+/* ─── Gold Dust Particles ──────────────────────────────────── */
+.particle-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* ─── UI Overlay ─────────────────────────────────────────── */
+#ui-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+}
+
+/* Logo */
+.logo-mark {
+  position: absolute;
+  top: 2.2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+}
+
+.logo-mark span {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.65rem;
+  font-weight: 300;
+  letter-spacing: 0.65em;
+  text-transform: uppercase;
+  color: var(--gold);
+  opacity: 0.9;
+}
+
+/* Scroll CTA */
+.scroll-cta {
+  position: absolute;
+  bottom: 2.8rem;
+  left: 2.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  pointer-events: none;
+  will-change: opacity;
+}
+
+.scroll-cta span {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.5rem;
+  font-weight: 300;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--gold);
+  opacity: 0.8;
+}
+
+.cta-line {
+  width: 28px;
+  height: 1px;
+  background: linear-gradient(to right, var(--gold), transparent);
+}
+
+/* Labels */
+.phase-label {
+  position: absolute;
+  pointer-events: none;
+  will-change: opacity, transform;
+  opacity: 0;
+}
+
+#label-hero {
+  bottom: 6rem;
+  left: 6vw;
+}
+
+#label-hero .main-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(2.8rem, 7vw, 6.5rem);
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  color: var(--cream);
+  text-shadow: 0 0 60px rgba(201,168,76,0.3);
+}
+
+#label-hero .eyebrow {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.55rem;
+  font-weight: 300;
+  letter-spacing: 0.55em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 1rem;
+}
+
+#label-hero .subline {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.6rem;
+  font-weight: 200;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--sand);
+  margin-top: 1rem;
+}
+
+.gold-rule {
+  width: 50px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--gold), transparent);
+  margin: 0.9rem 0;
+}
+
+.section-label {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.55rem;
+  font-weight: 300;
+  letter-spacing: 0.45em;
+  text-transform: uppercase;
+  color: var(--gold);
+  opacity: 0.85;
+}
+
+#label-unveiling {
+  bottom: 5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+}
+
+#label-reveal {
+  bottom: 5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+}
+
+/* ─── Pagination ────────────────────────────────────────────── */
+.pagination {
+  position: fixed;
+  bottom: 2.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  pointer-events: none;
+}
+
+.pag-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.pag-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(201,168,76,0.3);
+  border: 1px solid rgba(201,168,76,0.4);
+  transition: all 0.4s ease;
+  position: relative;
+}
+
+.pag-dot.active {
+  background: var(--gold);
+  box-shadow: 0 0 8px rgba(201,168,76,0.6);
+  transform: scale(1.3);
+}
+
+.pag-num {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.42rem;
+  font-weight: 300;
+  letter-spacing: 0.25em;
+  color: rgba(201,168,76,0.6);
+  transition: color 0.4s;
+  position: relative;
+}
+
+.pag-num.active {
+  color: var(--gold);
+}
+
+/* ─── Progress Bar ──────────────────────────────────────────── */
+.progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(90deg, var(--gold), var(--gold-light));
+  z-index: 50;
+  transform-origin: left;
+  transform: scaleX(0);
+  pointer-events: none;
+}
+
+/* ─── Ingredient Cards Stack ────────────────────────────────── */
+.cards-stack {
+  position: fixed;
+  right: 6vw;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  pointer-events: none;
+  transform-style: preserve-3d;
+}
+
+.ingredient-card {
+  width: 220px;
+  background: rgba(18, 10, 6, 0.88);
+  border-radius: 6px;
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: blur(16px);
+  will-change: transform, opacity;
+  transform-origin: right center;
+  margin-bottom: 10px;
+  border: 1px solid rgba(201,168,76,0.25);
+  box-shadow: 0 0 0 0.5px rgba(201,168,76,0.1), inset 0 0 20px rgba(0,0,0,0.4);
+}
+
+.ingredient-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  padding: 1px;
+  background: linear-gradient(145deg, #C9A84C60, #5A3E1530, #E8CC7A50, #7A5F2A30);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.card-img {
+  width: 100%;
+  height: 120px;
+  object-fit: cover;
+  display: block;
+}
+
+.card-body {
+  padding: 1rem 1.2rem;
+}
+
+.card-eyebrow {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.42rem;
+  font-weight: 300;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 0.4rem;
+}
+
+.card-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.1rem;
+  font-weight: 400;
+  color: var(--cream);
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+}
+
+.card-gold-line {
+  width: 24px;
+  height: 1px;
+  background: var(--gold);
+  margin: 0.5rem 0;
+  opacity: 0.6;
+}
+
+.card-subtitle {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.42rem;
+  font-weight: 200;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--sand);
+}
+
+/* ─── Vignette & Lighting overlay ───────────────────────────── */
+#stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: radial-gradient(ellipse at center, transparent 40%, rgba(10,5,2,0.6) 100%);
+  pointer-events: none;
+}
+
+/* Noise overlay */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+  opacity: 0.035;
+}
